@@ -1,88 +1,69 @@
-# Control de Inventarios - Tecnológico de Software
+# Inventario Tec
 
-Sistema Enterprise para el control de inventarios, gestión logística de almacén, entradas, salidas, transferencias y análisis financiero. Desarrollado colaborativamente por el equipo de 3 roles operativos: Almacenista, Gerente y Administrador.
+Inventory management system for a warehouse: stock, movements, approvals, reports and audit log. Team project with a React client and a Node.js API.
 
----
+## Features
 
-## Equipo de Desarrollo y Roles del Sistema
+- Role-based access for three profiles: **Warehouse clerk** (entries, exits, transfers), **Manager** (approvals, metrics, valuation) and **Administrator** (users, roles, permissions, audit log)
+- Products, categories, suppliers and locations
+- Stock levels per location
+- Movements: purchase entry, return entry, sale exit, loss exit, expired exit and transfer, with a pending / approved / rejected workflow
+- Cost history for valuation (Kardex)
+- Reports with PDF and Excel export
+- In-app notifications
+- Audit log of user actions
+- Interactive API docs (Swagger / OpenAPI 3.0)
 
-El proyecto fue concebido y desarrollado para dar soporte integral a los 3 perfiles principales del almacén:
+## Stack
 
-1. **Almacenista**: Responsable del registro de entradas, salidas, transferencias físicas entre ubicaciones y verificación visual de existencias.
-2. **Gerente**: Encargado de la aprobación de movimientos pendientes, monitoreo de métricas operativas, analítica de rotación y valoración financiera.
-3. **Administrador**: Gestión global de usuarios, asignación de roles, permisos de acceso y supervisión de la bitácora de auditoría.
+| Part | Technology |
+|---|---|
+| API (`server/`) | Node.js, Express, TypeScript, Prisma ORM, PostgreSQL, Zod validation, JWT |
+| Client (`client/`) | React, Vite, Tailwind CSS, Flowbite, jsPDF, SheetJS |
+| Database | PostgreSQL through Docker Compose |
 
----
+## Run locally
 
-## Documentación de la API (Swagger / OpenAPI 3.0)
+1. Start the database:
 
-La API cuenta con documentación interactiva con estándares OpenAPI 3.0. Puedes explorar todos los endpoints y ejecutarlos directamente desde el navegador:
-
-- **Swagger UI:** `http://localhost:3000/api/docs` (o `http://localhost:3000/api-docs`)
-- **Especificación JSON:** Especificación nativa disponible para importación directa en Postman o Insomnia.
-
----
-
-## Estándares para Pruebas en Postman
-
-Para realizar pruebas en Postman cumpliendo los estándares de arquitectura RESTful:
-
-1. **Headers Requeridos:**
-   - `Content-Type: application/json`
-   - `Authorization: Bearer <token_jwt>` (para rutas protegidas)
-
-2. **Autenticación en Postman:**
-   - Realizar una petición `POST` a `/api/auth/login` con:
-     ```json
-     {
-       "email": "admin@inventario.com",
-       "password": "admin123"
-     }
-     ```
-   - Copiar el `token` de la respuesta y configurarlo en la pestaña **Authorization** (Tipo: `Bearer Token`) en Postman.
-
-3. **Códigos de Estado HTTP Estándar:**
-   - `200 OK`: Petición procesada exitosamente.
-   - `201 Created`: Recurso creado correctamente.
-   - `400 Bad Request`: Datos de entrada inválidos o faltantes (validación Zod).
-   - `401 Unauthorized`: Token faltante o expirado.
-   - `403 Forbidden`: El usuario no posee los permisos requeridos para la acción.
-   - `404 Not Found`: Recurso no encontrado.
-   - `500 Internal Server Error`: Error interno del servidor.
-
----
-
-## Estructura del Proyecto
-
-El repositorio está organizado como un Monorepo desacoplado:
-
-- **Backend (`/server`):** Node.js + Express.js + Prisma ORM + PostgreSQL + Swagger UI.
-- **Frontend (`/client`):** React + Vite + Tailwind CSS + Flowbite + Lucide Icons + jsPDF / SheetJS.
-
----
-
-## Instrucciones de Instalación y Ejecución
-
-### 1. Iniciar Base de Datos con Docker
 ```bash
 docker-compose up -d
 ```
 
-### 2. Configuración y Ejecución del Backend
+2. Start the API:
+
 ```bash
 cd server
+cp .env.example .env
 npm install
 npm run db:setup
 npm run dev
 ```
 
-El servidor API iniciará en `http://localhost:3000/api`.
+The API runs at `http://localhost:3000/api`. Swagger UI is at `http://localhost:3000/api/docs`.
 
-### 3. Ejecución del Frontend
+3. Start the client:
+
 ```bash
 cd client
+cp .env.example .env
 npm install
 npm run dev
 ```
 
-El cliente web iniciará en `http://localhost:5173`.
+The client runs at `http://localhost:5173`.
+
+The seed creates a development admin account (`admin@inventario.com` / `admin123`). Change it before any real use.
+
+## API basics
+
+- Send `Authorization: Bearer <token>` on protected routes. Get the token from `POST /api/auth/login`.
+- Status codes: `200`, `201`, `400` (validation), `401`, `403` (missing permission), `404`, `500`.
+- Movements endpoint details: [MOVEMENTS_API.md](MOVEMENTS_API.md).
+
+## Structure
+
+```
+client/   React app (pages, components, hooks, API client)
+server/   Express API (modules, controllers, middlewares, Prisma schema and seed)
+```
